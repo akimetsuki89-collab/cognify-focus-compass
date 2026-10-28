@@ -155,14 +155,14 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
     const color = getComputedStyle(document.documentElement).getPropertyValue("--primary-glow").trim() || "lime";
     ctx.fillStyle = color;
     for (let i = 0; i < lm.length; i += 2) {
-      ctx.fillRect(lm[i].x * c.width - 1, lm[i].y * c.height - 1, 2, 2);
+      ctx.fillRect(lm[i]!.x * c.width - 1, lm[i]!.y * c.height - 1, 2, 2);
     }
     ctx.strokeStyle = color;
     ctx.lineWidth = 2;
     for (const eye of [LEFT_EYE, RIGHT_EYE]) {
       ctx.beginPath();
       eye.forEach((idx, k) => {
-        const p = lm[idx];
+        const p = lm[idx]!;
         if (k === 0) ctx.moveTo(p.x * c.width, p.y * c.height);
         else ctx.lineTo(p.x * c.width, p.y * c.height);
       });

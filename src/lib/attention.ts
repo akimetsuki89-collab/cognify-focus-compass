@@ -40,7 +40,7 @@ const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** Eye aspect ratio (Soukupová & Čech, 2016). */
 export function eyeAspectRatio(lm: Pt[], idx: number[]): number | null {
-  const p = idx.map((i) => lm[i]);
+  const p = idx.map((i) => lm[i]) as Pt[];
   if (p.some((x) => !x)) return null;
   const horiz = dist(p[0], p[3]);
   if (horiz === 0) return null;
@@ -50,9 +50,9 @@ export function eyeAspectRatio(lm: Pt[], idx: number[]): number | null {
 /** Yaw / pitch in degrees from MediaPipe's 4x4 column-major facial transformation matrix. */
 export function headPoseFromMatrix(m: ArrayLike<number> | null | undefined) {
   if (!m || m.length < 16) return null;
-  const r20 = m[2];
-  const r21 = m[6];
-  const r22 = m[10];
+  const r20 = m[2]!;
+  const r21 = m[6]!;
+  const r22 = m[10]!;
   const yaw = (Math.asin(Math.max(-1, Math.min(1, -r20))) * 180) / Math.PI;
   const pitch = (Math.atan2(r21, r22) * 180) / Math.PI;
   return { yaw, pitch };
@@ -68,8 +68,8 @@ export function irisOffset(lm: Pt[]): number | null {
     if (Math.abs(w) < 1e-6) return null;
     return (iris.x - a.x) / w;
   };
-  const lr = ratio(l, lm[33], lm[133]);
-  const rr = ratio(r, lm[362], lm[263]);
+  const lr = ratio(l, lm[33]!, lm[133]!);
+  const rr = ratio(r, lm[362]!, lm[263]!);
   if (lr === null || rr === null) return null;
   return Math.abs((lr + rr) / 2 - 0.5);
 }
