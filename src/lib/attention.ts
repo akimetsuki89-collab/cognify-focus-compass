@@ -40,11 +40,12 @@ const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** Eye aspect ratio (Soukupová & Čech, 2016). */
 export function eyeAspectRatio(lm: Pt[], idx: number[]): number | null {
-  const p = idx.map((i) => lm[i]) as Pt[];
+  const p = idx.map((i) => lm[i]);
   if (p.some((x) => !x)) return null;
-  const horiz = dist(p[0], p[3]);
+  const [a, b, c, d, e, f] = p as [Pt, Pt, Pt, Pt, Pt, Pt];
+  const horiz = dist(a, d);
   if (horiz === 0) return null;
-  return (dist(p[1], p[5]) + dist(p[2], p[4])) / (2 * horiz);
+  return (dist(b, f) + dist(c, e)) / (2 * horiz);
 }
 
 /** Yaw / pitch in degrees from MediaPipe's 4x4 column-major facial transformation matrix. */
