@@ -14,7 +14,7 @@ import { pageMeta } from "@/lib/meta";
 const UNIT: Record<GoalType, string> = { pages: "pages", questions: "questions", lessons: "lessons", custom: "tasks" };
 
 export const Route = createFileRoute("/study")({
-  validateSearch: (s: Record<string, unknown>) => ({
+  validateSearch: (s: Record<string, unknown>): { title?: string; notes?: string; goalType?: GoalType; target?: number } => ({
     title: typeof s.title === "string" ? s.title : undefined,
     notes: typeof s.notes === "string" ? s.notes : undefined,
     goalType: (["pages", "questions", "lessons", "custom"] as const).includes(s.goalType as GoalType) ? (s.goalType as GoalType) : undefined,

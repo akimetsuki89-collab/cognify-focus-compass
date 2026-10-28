@@ -65,7 +65,7 @@ export interface QuizResult {
   id: string;
   date: number;
   answers: (number | null)[];
-  scores: Record<string, number>;
+  scores: Record<"visual" | "auditory" | "readwrite" | "practical" | "recall" | "spacing", number>;
 }
 
 const EMPTY_SESSIONS: SessionRecord[] = [];

@@ -169,10 +169,10 @@ export function scoreAnswers(answers: (number | null)[]) {
     const m = maxPoints(k as Dim);
     scores[k] = m ? Math.round(((raw[k] ?? 0) / m) * 100) : 0;
   }
-  return scores;
+  return scores as Record<Dim | HabitDim, number>;
 }
 
-export function topPreferences(scores: Record<string, number>) {
+export function topPreferences(scores: Record<Dim, number>) {
   const sorted = [...DIMS].sort((a, b) => (scores[b] ?? 0) - (scores[a] ?? 0));
   const top = sorted.filter((d) => (scores[sorted[0]!] ?? 0) - (scores[d] ?? 0) <= MIXED_MARGIN);
   return { sorted, top, mixed: top.length > 1 };

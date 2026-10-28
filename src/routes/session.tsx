@@ -14,7 +14,7 @@ import { pageMeta } from "@/lib/meta";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/session")({
-  validateSearch: (s: Record<string, unknown>) => ({ taskId: typeof s.taskId === "string" ? s.taskId : undefined }),
+  validateSearch: (s: Record<string, unknown>): { taskId?: string } => ({ taskId: typeof s.taskId === "string" ? s.taskId : undefined }),
   head: () => pageMeta("Focus Session", "Run a camera-based study session with on-device visual attention estimation."),
   component: SessionPage,
 });
