@@ -277,7 +277,7 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
   };
 
   const start = useCallback(
-    async (opts: { useCamera: boolean; goal: string; subject: string; taskId?: string }) => {
+    async (opts: { useCamera: boolean; goal: string; subject: string; taskId?: string | undefined }) => {
       const r = s.current;
       setError(null);
       setRecord(null);

@@ -14,7 +14,7 @@ import { pageMeta } from "@/lib/meta";
 const UNIT: Record<GoalType, string> = { pages: "pages", questions: "questions", lessons: "lessons", custom: "tasks" };
 
 export const Route = createFileRoute("/study")({
-  validateSearch: (s: Record<string, unknown>): { title?: string; notes?: string; goalType?: GoalType; target?: number } => ({
+  validateSearch: (s: { title?: unknown; notes?: unknown; goalType?: unknown; target?: unknown }): { title?: string | undefined; notes?: string | undefined; goalType?: GoalType | undefined; target?: number | undefined } => ({
     title: typeof s.title === "string" ? s.title : undefined,
     notes: typeof s.notes === "string" ? s.notes : undefined,
     goalType: (["pages", "questions", "lessons", "custom"] as const).includes(s.goalType as GoalType) ? (s.goalType as GoalType) : undefined,
@@ -44,8 +44,8 @@ function StudyPage() {
   });
 
   const create = (andStart: boolean) => {
-    if (!form.title.trim()) return toast.error("Give your task a title.");
-    if (form.target < 1) return toast.error("Target must be at least 1.");
+    if (!form.title.trim()) { toast.error("Give your task a title."); return; }
+    if (form.target < 1) { toast.error("Target must be at least 1."); return; }
     const t: StudyTask = {
       id: uid(),
       title: form.title.trim(),

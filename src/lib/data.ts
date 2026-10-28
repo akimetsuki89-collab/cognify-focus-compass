@@ -7,7 +7,7 @@ export interface SessionRecord {
   endedAt: number;
   goal: string;
   subject: string;
-  taskId?: string;
+  taskId?: string | undefined;
   cameraUsed: boolean;
   totalMs: number; // active (excludes paused)
   pausedMs: number;
@@ -37,7 +37,7 @@ export interface StudyTask {
   target: number;
   completed: number;
   createdAt: number;
-  completedAt?: number;
+  completedAt?: number | undefined;
 }
 
 export type ThemePref = "light" | "dark" | "system";
