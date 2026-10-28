@@ -44,7 +44,7 @@ function ProfilePage() {
     );
 
   if (mode === "quiz") {
-    const q = QUESTIONS[idx];
+    const q = QUESTIONS[idx]!;
     const last = idx === QUESTIONS.length - 1;
     return (
       <>
@@ -75,6 +75,7 @@ function ProfilePage() {
   }
 
   const current = results.find((r) => r.id === viewId) ?? results[results.length - 1];
+  if (!current) return null;
   return <Results result={current} history={results} onRetake={startQuiz} onSelect={setViewId} />;
 }
 
@@ -100,7 +101,7 @@ function Results({ result, history, onRetake, onSelect }: { result: QuizResult; 
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data} margin={{ left: -20 }}>
                 <CartesianGrid stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="name" fontSize={11} stroke="var(--muted-foreground)" interval={0} tickFormatter={(v: string) => v.split(" ")[0]} />
+                <XAxis dataKey="name" fontSize={11} stroke="var(--muted-foreground)" interval={0} tickFormatter={(v: string) => v.split(" ")[0] ?? v} />
                 <YAxis domain={[0, 100]} fontSize={11} stroke="var(--muted-foreground)" />
                 <Tooltip contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8 }} formatter={(v) => `${v}%`} />
                 <RBar dataKey="score" fill="var(--chart-1)" radius={[6, 6, 0, 0]} />
@@ -164,7 +165,7 @@ function Results({ result, history, onRetake, onSelect }: { result: QuizResult; 
           <SectionTitle>History</SectionTitle>
           <ul className="space-y-1 text-sm">
             {[...history].reverse().map((h) => (
-              <li key={h.id}><button onClick={() => onSelect(h.id)} className={cn("w-full rounded px-2 py-1 text-left hover:bg-secondary", h.id === result.id && "bg-secondary font-medium")}>{new Date(h.date).toLocaleString()} · {DIM_LABEL[topPreferences(h.scores).sorted[0]]}</button></li>
+              <li key={h.id}><button onClick={() => onSelect(h.id)} className={cn("w-full rounded px-2 py-1 text-left hover:bg-secondary", h.id === result.id && "bg-secondary font-medium")}>{new Date(h.date).toLocaleString()} · {DIM_LABEL[topPreferences(h.scores).sorted[0]!]}</button></li>
             ))}
           </ul>
         </Card>

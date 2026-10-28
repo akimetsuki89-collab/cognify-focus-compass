@@ -162,19 +162,19 @@ export function scoreAnswers(answers: (number | null)[]) {
   answers.forEach((a, i) => {
     if (a === null || a === undefined) return;
     const pts = QUESTIONS[i]?.options[a]?.points ?? {};
-    for (const [k, v] of Object.entries(pts)) raw[k] += v ?? 0;
+    for (const [k, v] of Object.entries(pts)) raw[k] = (raw[k] ?? 0) + (v ?? 0);
   });
   const scores: Record<string, number> = {};
   for (const k of Object.keys(raw)) {
     const m = maxPoints(k as Dim);
-    scores[k] = m ? Math.round((raw[k] / m) * 100) : 0;
+    scores[k] = m ? Math.round(((raw[k] ?? 0) / m) * 100) : 0;
   }
-  return scores;
+  return scores as Record<Dim | HabitDim, number>;
 }
 
-export function topPreferences(scores: Record<string, number>) {
-  const sorted = [...DIMS].sort((a, b) => scores[b] - scores[a]);
-  const top = sorted.filter((d) => scores[sorted[0]] - scores[d] <= MIXED_MARGIN);
+export function topPreferences(scores: Record<Dim, number>) {
+  const sorted = [...DIMS].sort((a, b) => (scores[b] ?? 0) - (scores[a] ?? 0));
+  const top = sorted.filter((d) => (scores[sorted[0]!] ?? 0) - (scores[d] ?? 0) <= MIXED_MARGIN);
   return { sorted, top, mixed: top.length > 1 };
 }
 

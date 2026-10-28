@@ -76,7 +76,7 @@ function ArticlesPage() {
                 <span>{a.difficulty}</span>
                 <span className="text-primary">{a.evidence}</span>
               </div>
-              {progress[a.slug] ? <div className="mt-3 flex items-center gap-2"><Bar value={progress[a.slug]} /><span className="font-mono text-[11px]">{progress[a.slug]}%</span></div> : null}
+              {progress[a.slug] ? <div className="mt-3 flex items-center gap-2"><Bar value={progress[a.slug] ?? 0} /><span className="font-mono text-[11px]">{progress[a.slug]}%</span></div> : null}
             </Card>
           ))}
         </div>

@@ -7,7 +7,7 @@ export interface SessionRecord {
   endedAt: number;
   goal: string;
   subject: string;
-  taskId?: string;
+  taskId?: string | undefined;
   cameraUsed: boolean;
   totalMs: number; // active (excludes paused)
   pausedMs: number;
@@ -37,7 +37,7 @@ export interface StudyTask {
   target: number;
   completed: number;
   createdAt: number;
-  completedAt?: number;
+  completedAt?: number | undefined;
 }
 
 export type ThemePref = "light" | "dark" | "system";
@@ -65,7 +65,7 @@ export interface QuizResult {
   id: string;
   date: number;
   answers: (number | null)[];
-  scores: Record<string, number>;
+  scores: Record<"visual" | "auditory" | "readwrite" | "practical" | "recall" | "spacing", number>;
 }
 
 const EMPTY_SESSIONS: SessionRecord[] = [];
