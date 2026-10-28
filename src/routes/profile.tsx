@@ -165,7 +165,7 @@ function Results({ result, history, onRetake, onSelect }: { result: QuizResult; 
           <SectionTitle>History</SectionTitle>
           <ul className="space-y-1 text-sm">
             {[...history].reverse().map((h) => (
-              <li key={h.id}><button onClick={() => onSelect(h.id)} className={cn("w-full rounded px-2 py-1 text-left hover:bg-secondary", h.id === result.id && "bg-secondary font-medium")}>{new Date(h.date).toLocaleString()} · {DIM_LABEL[topPreferences(h.scores).sorted[0]]}</button></li>
+              <li key={h.id}><button onClick={() => onSelect(h.id)} className={cn("w-full rounded px-2 py-1 text-left hover:bg-secondary", h.id === result.id && "bg-secondary font-medium")}>{new Date(h.date).toLocaleString()} · {DIM_LABEL[topPreferences(h.scores).sorted[0]!]}</button></li>
             ))}
           </ul>
         </Card>
