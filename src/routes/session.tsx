@@ -159,7 +159,7 @@ function SessionPage() {
             <ul className="list-disc space-y-1.5 pl-5 text-muted-foreground">
               <li>A frame is <b className="text-foreground">valid</b> when a face is found and head pose is computed.</li>
               <li>It's <b className="text-foreground">attentive</b> when head yaw ≤ {settings.yawThreshold}°, pitch ≤ {settings.pitchThreshold}°, iris offset ≤ {settings.gazeThreshold}, and eyes aren't closed longer than {settings.closedEyesMaxMs} ms.</li>
-              <li>Score = attentive time ÷ valid time × 100. Missing-face, hidden-tab and paused time are excluded, not counted as distracted.</li>
+              <li>Score = attentive time ÷ observed time × 100. {settings.noFaceIsDistracted ? "Time with no face detected counts as not attentive and lowers the score." : "Missing-face time is excluded."} Hidden-tab and paused time are excluded.</li>
               <li>Blinks use eye-aspect-ratio below {settings.earThreshold} for 50–500 ms. Blink rate is shown separately and does not affect the score.</li>
               <li>Tab inactivity only means this tab was hidden — Cognify cannot see other apps or tabs.</li>
               <li>This is an experimental estimate, not a validated measure of concentration. <Link to="/settings" className="text-primary underline">Adjust thresholds</Link>.</li>
