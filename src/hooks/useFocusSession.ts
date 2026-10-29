@@ -114,6 +114,7 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
     lastT: null as number | null,
     lastVideoTime: -1,
     prevCls: null as FrameClass | null,
+    prevInterval: null as FrameClass | null,
     totals: emptyTotals(),
     blink: new BlinkDetector(settings.earThreshold),
     samples: [] as { t: number; dt: number; cls: FrameClass }[],
@@ -215,7 +216,8 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
         const dt = now - r.lastT;
         // Large gaps (stalls) are counted as unavailable tracking, never attentive.
         const c = dt > 1000 ? "unavailable" : (r.prevCls ?? cls);
-        r.totals = accumulate(r.totals, c, screen && c !== "unavailable", dt, r.prevCls);
+        r.totals = accumulate(r.totals, c, screen && c !== "unavailable", dt, r.prevInterval);
+        r.prevInterval = c;
         r.samples.push({ t: now, dt, cls: c });
       }
       r.lastT = now;
@@ -295,6 +297,7 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
         timeline: [],
         lastT: null,
         prevCls: null,
+        prevInterval: null,
         lastVideoTime: -1,
         frame: { face: null, yaw: null, pitch: null, gaze: null, ear: null, cls: null },
       });
