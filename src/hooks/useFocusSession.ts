@@ -216,7 +216,7 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
         const dt = now - r.lastT;
         // Large gaps (stalls) are counted as unavailable tracking, never attentive.
         const c = dt > 1000 ? "unavailable" : (r.prevCls ?? cls);
-        r.totals = accumulate(r.totals, c, screen && c !== "unavailable", dt, r.prevInterval);
+        r.totals = accumulate(r.totals, c, screen && c !== "unavailable", dt, r.prevInterval, r.settings.noFaceIsDistracted);
         r.prevInterval = c;
         r.samples.push({ t: now, dt, cls: c });
       }
@@ -234,7 +234,7 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
       const now = performance.now();
       const windowMs = r.settings.windowSec * 1000;
       r.samples = r.samples.filter((x) => x.t >= now - windowMs);
-      const ws = r.useCamera ? windowScore(r.samples, now, windowMs, r.settings.minValidSec * 1000) : null;
+      const ws = r.useCamera ? windowScore(r.samples, now, windowMs, r.settings.minValidSec * 1000, r.settings.noFaceIsDistracted) : null;
       if (r.phase === "running" && r.useCamera && now - r.lastTimelineAt >= 2000) {
         r.lastTimelineAt = now;
         r.timeline = [...r.timeline, { t: Math.round(activeMs() / 1000), score: ws }];

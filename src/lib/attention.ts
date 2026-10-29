@@ -18,6 +18,7 @@ export interface AttentionSettings {
   closedEyesMaxMs: number; // eyes closed longer than this => not attentive
   windowSec: number; // rolling window for the live timeline
   minValidSec: number; // min valid observation before showing a score
+  noFaceIsDistracted: boolean; // count missing-face time as not attentive (lowers score)
 }
 
 export const DEFAULT_ATTENTION: AttentionSettings = {
@@ -28,6 +29,7 @@ export const DEFAULT_ATTENTION: AttentionSettings = {
   closedEyesMaxMs: 1200,
   windowSec: 30,
   minValidSec: 10,
+  noFaceIsDistracted: true,
 };
 
 // MediaPipe Face Mesh landmark indices
@@ -161,6 +163,7 @@ export function accumulate(
   screenDirected: boolean,
   dt: number,
   prevCls: FrameClass | null,
+  noFaceIsDistracted = false,
 ): Totals {
   const n = { ...t };
   if (cls === "attentive" || cls === "inattentive") {
@@ -169,6 +172,7 @@ export function accumulate(
     if (screenDirected) n.screenDirectedMs += dt;
   } else if (cls === "noFace") {
     n.noFaceMs += dt;
+    if (noFaceIsDistracted) n.validMs += dt; // counts in denominator, never as attentive
     if (prevCls !== "noFace") n.noFaceIntervals += 1;
   } else {
     n.unavailableMs += dt;
@@ -192,12 +196,13 @@ export function windowScore(
   now: number,
   windowMs: number,
   minValidMs: number,
+  noFaceIsDistracted = false,
 ) {
   let valid = 0;
   let att = 0;
   for (const s of samples) {
     if (s.t < now - windowMs) continue;
-    if (s.cls === "attentive" || s.cls === "inattentive") {
+    if (s.cls === "attentive" || s.cls === "inattentive" || (noFaceIsDistracted && s.cls === "noFace")) {
       valid += s.dt;
       if (s.cls === "attentive") att += s.dt;
     }
