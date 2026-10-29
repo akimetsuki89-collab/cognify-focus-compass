@@ -22,7 +22,13 @@ export interface SessionRecord {
   blinks: number;
   avgBlinkMs: number | null;
   timeline: { t: number; score: number | null }[];
+  awayLog?: AwayEntry[] | undefined;
 }
+
+export type AppKind = "study" | "distraction";
+export interface AppEntry { id: string; name: string; url: string; kind: AppKind }
+export interface AwayEntry { at: number; ms: number; appId: string | null; name: string; kind: AppKind | "unknown" }
+export interface SelfTest { id: string; date: number; topic: string; total: number; correct: number }
 
 export type GoalType = "pages" | "questions" | "lessons" | "custom";
 
@@ -79,6 +85,10 @@ export const useTasks = () => useStore<StudyTask[]>("tasks", EMPTY_TASKS);
 export const useBookmarks = () => useStore<string[]>("bookmarks", EMPTY_STR);
 export const useReadProgress = () => useStore<Record<string, number>>("readProgress", EMPTY_PROGRESS);
 export const useQuizResults = () => useStore<QuizResult[]>("quiz", EMPTY_QUIZ);
+const DEFAULT_APPS: AppEntry[] = [];
+const EMPTY_TESTS: SelfTest[] = [];
+export const useApps = () => useStore<AppEntry[]>("apps", DEFAULT_APPS);
+export const useSelfTests = () => useStore<SelfTest[]>("selftests", EMPTY_TESTS);
 export const useSavedTechniques = () => useStore<string[]>("techniques", EMPTY_STR);
 export function useSettings() {
   const [s, set] = useStore<Settings>("settings", DEFAULT_SETTINGS);

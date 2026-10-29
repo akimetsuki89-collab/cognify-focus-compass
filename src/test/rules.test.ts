@@ -10,7 +10,13 @@ describe("attention rules", () => {
   it("insufficient valid data returns null", () => {
     expect(attentionPercent(5000, 5000, 10000)).toBeNull();
   });
-  it("missing face is excluded from valid time", () => {
+  it("missing face lowers the score when enabled", () => {
+    let t = emptyTotals();
+    t = accumulate(t, "attentive", true, 1000, null, true);
+    t = accumulate(t, "noFace", false, 1000, "attentive", true);
+    expect(attentionPercent(t.attentiveMs, t.validMs)).toBe(50);
+  });
+  it("missing face is excluded from valid time when disabled", () => {
     let t = emptyTotals();
     t = accumulate(t, "attentive", true, 1000, null);
     t = accumulate(t, "noFace", false, 1000, "attentive");

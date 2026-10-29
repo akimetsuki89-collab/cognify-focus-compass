@@ -89,6 +89,7 @@ function SettingsPage() {
             <SliderRow label="Eyes-closed limit" k="closedEyesMaxMs" min={300} max={5000} step={100} unit=" ms" s={s} set={set} />
             <SliderRow label="Observation window" k="windowSec" min={10} max={120} step={5} unit=" s" s={s} set={set} />
             <SliderRow label="Minimum valid data" k="minValidSec" min={3} max={60} step={1} unit=" s" s={s} set={set} />
+            <label className="flex items-center justify-between text-sm"><span>No face detected lowers focus</span><Switch checked={s.noFaceIsDistracted} onCheckedChange={(v) => set({ noFaceIsDistracted: v })} /></label>
             <label className="flex items-center justify-between text-sm"><span>Show live timeline chart</span><Switch checked={s.showTimeline} onCheckedChange={(v) => set({ showTimeline: v })} /></label>
             <Button variant="ghost" size="sm" onClick={() => setS(DEFAULT_SETTINGS)}>Reset to defaults</Button>
           </div>

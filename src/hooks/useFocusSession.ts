@@ -15,7 +15,7 @@ import {
   type Pt,
   type Totals,
 } from "@/lib/attention";
-import { uid, type SessionRecord, type Settings } from "@/lib/data";
+import { uid, type AwayEntry, type SessionRecord, type Settings } from "@/lib/data";
 
 const MP_VERSION = "1.1.1";
 const WASM_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/wasm`;
@@ -94,6 +94,7 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
   const [error, setError] = useState<string | null>(null);
   const [live, setLive] = useState<LiveMetrics>(initialLive);
   const [record, setRecord] = useState<SessionRecord | null>(null);
+  const [pendingAway, setPendingAway] = useState<{ at: number; ms: number } | null>(null);
 
   const s = useRef({
     settings,
@@ -121,6 +122,7 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
     timeline: [] as { t: number; score: number | null }[],
     lastTimelineAt: 0,
     frame: { face: null as LiveMetrics["face"], yaw: null as number | null, pitch: null as number | null, gaze: null as number | null, ear: null as number | null, cls: null as FrameClass | null },
+    away: [] as AwayEntry[],
     meta: { goal: "", subject: "", taskId: undefined as string | undefined },
     onSave,
   });
@@ -216,7 +218,7 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
         const dt = now - r.lastT;
         // Large gaps (stalls) are counted as unavailable tracking, never attentive.
         const c = dt > 1000 ? "unavailable" : (r.prevCls ?? cls);
-        r.totals = accumulate(r.totals, c, screen && c !== "unavailable", dt, r.prevInterval);
+        r.totals = accumulate(r.totals, c, screen && c !== "unavailable", dt, r.prevInterval, r.settings.noFaceIsDistracted);
         r.prevInterval = c;
         r.samples.push({ t: now, dt, cls: c });
       }
@@ -234,7 +236,7 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
       const now = performance.now();
       const windowMs = r.settings.windowSec * 1000;
       r.samples = r.samples.filter((x) => x.t >= now - windowMs);
-      const ws = r.useCamera ? windowScore(r.samples, now, windowMs, r.settings.minValidSec * 1000) : null;
+      const ws = r.useCamera ? windowScore(r.samples, now, windowMs, r.settings.minValidSec * 1000, r.settings.noFaceIsDistracted) : null;
       if (r.phase === "running" && r.useCamera && now - r.lastTimelineAt >= 2000) {
         r.lastTimelineAt = now;
         r.timeline = [...r.timeline, { t: Math.round(activeMs() / 1000), score: ws }];
@@ -264,7 +266,9 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
         r.hiddenStart = performance.now();
         r.lastT = null; // don't attribute the hidden gap to any frame class
       } else if (r.hiddenStart) {
-        r.hiddenAccum += performance.now() - r.hiddenStart;
+        const ms = performance.now() - r.hiddenStart;
+        r.hiddenAccum += ms;
+        if (ms >= 3000) setPendingAway({ at: Date.now(), ms: Math.round(ms) });
         r.hiddenStart = 0;
         r.lastT = null;
       }
@@ -294,6 +298,7 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
         totals: emptyTotals(),
         blink: new BlinkDetector(r.settings.earThreshold),
         samples: [],
+        away: [],
         timeline: [],
         lastT: null,
         prevCls: null,
@@ -392,7 +397,9 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
         ? Math.round(r.blink.durations.reduce((a, b) => a + b, 0) / r.blink.durations.length)
         : null,
       timeline: r.timeline,
+      awayLog: r.away,
     } as SessionRecord;
+    setPendingAway(null);
     r.onSave(rec);
     setRecord(rec);
     setP("completed");
@@ -407,5 +414,12 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
     };
   }, [end, stopCamera]);
 
-  return { videoRef, canvasRef, phase, camera, error, live, record, start, pause, resume, end, reset: () => setP("idle") };
+  const logAway = useCallback((entry: Omit<AwayEntry, "at" | "ms">) => {
+    setPendingAway((p) => {
+      if (p) s.current.away = [...s.current.away, { ...entry, at: p.at, ms: p.ms }];
+      return null;
+    });
+  }, []);
+
+  return { pendingAway, logAway, awayLog: () => s.current.away, videoRef, canvasRef, phase, camera, error, live, record, start, pause, resume, end, reset: () => setP("idle") };
 }
