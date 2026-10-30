@@ -13,3 +13,5 @@
 - Attention scoring lives as pure functions in src/lib/attention.ts (tested in src/test/rules.test.ts); the camera hook only feeds it — keeps the algorithm transparent and testable.
 - Persistence is browser localStorage via src/lib/store.ts (keys prefixed `cognify:`); no backend so the prototype works without accounts.
 - MediaPipe is dynamically imported inside the session hook with a pinned CDN wasm version matching package.json — avoids SSR import errors and version mismatch.
+- AI calls (topic self-test questions) go through createServerFn in src/lib/quizgen.functions.ts using @lovable.dev/ai-gateway — keeps the key server-side.
+- Browsers can't see other tabs/apps, so the App Log records time away via the Page Visibility API plus user labels/launch-from-Cognify; never claim automatic app detection.
