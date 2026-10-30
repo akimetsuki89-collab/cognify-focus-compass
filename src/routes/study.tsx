@@ -124,6 +124,7 @@ function StudyPage() {
                     {t.notes && <p className="mt-1 text-sm text-muted-foreground">{t.notes}</p>}
                   </div>
                   <div className="flex gap-1">
+                    <Button asChild size="sm" variant="ghost"><Link to="/self-test" search={{ topic: t.subject ? `${t.subject}: ${t.title}` : t.title }}>Test me</Link></Button>
                     <Button asChild size="sm" variant="ghost"><Link to="/session" search={{ taskId: t.id }}><Play className="h-4 w-4" /></Link></Button>
                     <Button size="sm" variant="ghost" onClick={() => setTasks((p) => p.filter((x) => x.id !== t.id))} aria-label="Delete task"><Trash2 className="h-4 w-4 text-destructive" /></Button>
                   </div>
