@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Play, Pause, Square, Camera, CameraOff, Info, AlertTriangle, Loader2, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { AttentionTimeline, Card, MetricCard, PageHeader, ProgressRing, SectionTitle } from "@/components/kit";
 import { useFocusSession } from "@/hooks/useFocusSession";
 import { attentionPercent, blinkRatePerMin } from "@/lib/attention";
-import { fmtClock, fmtDuration, useSessions, useSettings, useTasks } from "@/lib/data";
+import { fmtClock, fmtDuration, useApps, useSessions, useSettings, useTasks, type AppEntry } from "@/lib/data";
 import { pageMeta } from "@/lib/meta";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +33,16 @@ function SessionPage() {
     toast.success("Session saved", { description: `${fmtDuration(r.totalMs)} recorded.` });
   });
   const { live, phase, camera } = fs;
+  const [apps] = useApps();
+  const opened = useRef<AppEntry | null>(null);
+  useEffect(() => {
+    if (fs.pendingAway && opened.current) {
+      const a = opened.current;
+      opened.current = null;
+      fs.logAway({ appId: a.id, name: a.name, kind: a.kind });
+    }
+  }, [fs.pendingAway, fs]);
+  const studyApps = apps.filter((a) => a.kind === "study" && a.url);
   const active = phase === "running" || phase === "paused";
   const pct = attentionPercent(live.totals.attentiveMs, live.totals.validMs, settings.minValidSec * 1000);
   const blink = blinkRatePerMin(live.blinks, live.totals.validMs);
@@ -75,6 +85,32 @@ function SessionPage() {
             </div>
             <div className="absolute right-3 top-3 rounded-full bg-panel/80 px-3 py-1.5 font-mono text-sm backdrop-blur">{fmtClock(live.activeMs)}</div>
           </div>
+
+          {fs.pendingAway && !opened.current && (
+            <Card className="border-warning/50">
+              <div className="font-semibold">You were away for {fmtDuration(fs.pendingAway.ms)} — what were you using?</div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {apps.map((a) => (
+                  <Button key={a.id} size="sm" variant={a.kind === "study" ? "secondary" : "outline"} onClick={() => fs.logAway({ appId: a.id, name: a.name, kind: a.kind })}>{a.name}</Button>
+                ))}
+                <Button size="sm" variant="secondary" onClick={() => fs.logAway({ appId: null, name: "Other study", kind: "study" })}>Other (study)</Button>
+                <Button size="sm" variant="outline" onClick={() => fs.logAway({ appId: null, name: "Other (not study)", kind: "distraction" })}>Other (not study)</Button>
+                <Button size="sm" variant="ghost" onClick={() => fs.logAway({ appId: null, name: "Skipped", kind: "unknown" })}>Skip</Button>
+              </div>
+              {!apps.length && <p className="mt-2 text-xs text-muted-foreground">Tip: add your sites in <Link to="/apps" className="text-primary underline">App Log</Link> for one-tap labels.</p>}
+            </Card>
+          )}
+
+          {active && studyApps.length > 0 && (
+            <Card>
+              <SectionTitle hint="Opening from here logs it as study time">Open a study app</SectionTitle>
+              <div className="flex flex-wrap gap-2">
+                {studyApps.map((a) => (
+                  <Button key={a.id} asChild size="sm" variant="outline"><a href={a.url} target="_blank" rel="noreferrer" onClick={() => { opened.current = a; }}>{a.name}</a></Button>
+                ))}
+              </div>
+            </Card>
+          )}
 
           {fs.error && (
             <div className="flex gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm">
