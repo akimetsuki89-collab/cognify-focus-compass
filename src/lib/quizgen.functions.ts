@@ -31,7 +31,7 @@ const schema = {
 } as const;
 
 export const generateTopicQuiz = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z.object({ topic: z.string().trim().min(2).max(200), count: z.number().int().min(3).max(15), level: z.enum(["easy", "medium", "hard"]) }).parse(d),
   )
   .handler(async ({ data }): Promise<{ questions: GenQuestion[]; error: string | null }> => {
