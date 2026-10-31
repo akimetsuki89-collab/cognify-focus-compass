@@ -4,6 +4,7 @@ import {
   LEFT_EYE,
   RIGHT_EYE,
   accumulate,
+  accumulateAway,
   classifyFrame,
   emptyTotals,
   eyeAspectRatio,
@@ -95,6 +96,7 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
   const [live, setLive] = useState<LiveMetrics>(initialLive);
   const [record, setRecord] = useState<SessionRecord | null>(null);
   const [pendingAway, setPendingAway] = useState<{ at: number; ms: number } | null>(null);
+  const awayQueue = useRef<{ at: number; ms: number; t: number }[]>([]);
 
   const s = useRef({
     settings,
@@ -177,6 +179,7 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
   const loop = useCallback(() => {
     const r = s.current;
     if (r.phase !== "running" || !r.landmarker || !videoRef.current) return;
+    if (document.hidden) return;
     const v = videoRef.current;
     const now = performance.now();
     if (v.readyState >= 2 && v.currentTime !== r.lastVideoTime) {
@@ -268,14 +271,24 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
       } else if (r.hiddenStart) {
         const ms = performance.now() - r.hiddenStart;
         r.hiddenAccum += ms;
-        if (ms >= 3000) setPendingAway({ at: Date.now(), ms: Math.round(ms) });
+        if (r.phase === "running" && ms > 0) {
+          const p = { at: Date.now(), ms: Math.round(ms), t: performance.now() };
+          awayQueue.current.push(p);
+          setPendingAway(awayQueue.current[0] ?? null);
+        }
         r.hiddenStart = 0;
         r.lastT = null;
+        r.prevCls = null;
+        r.blink.update(null, performance.now());
+        if (r.phase === "running" && r.useCamera) {
+          cancelAnimationFrame(r.raf);
+          r.raf = requestAnimationFrame(loop);
+        }
       }
     };
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
-  }, []);
+  }, [loop]);
 
   const setP = (p: Phase) => {
     s.current.phase = p;
@@ -287,6 +300,8 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
       const r = s.current;
       setError(null);
       setRecord(null);
+      awayQueue.current = [];
+      setPendingAway(null);
       Object.assign(r, {
         useCamera: opts.useCamera,
         meta: { goal: opts.goal, subject: opts.subject, taskId: opts.taskId },
@@ -415,10 +430,17 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
   }, [end, stopCamera]);
 
   const logAway = useCallback((entry: Omit<AwayEntry, "at" | "ms">) => {
-    setPendingAway((p) => {
-      if (p) s.current.away = [...s.current.away, { ...entry, at: p.at, ms: p.ms }];
-      return null;
-    });
+    const p = awayQueue.current.shift();
+    if (!p) return;
+    const r = s.current;
+    r.away = [...r.away, { ...entry, at: p.at, ms: p.ms }];
+    if (r.useCamera) {
+      r.totals = accumulateAway(r.totals, entry.kind, p.ms);
+      if (entry.kind === "distraction") r.samples.push({ t: p.t, dt: p.ms, cls: "inattentive" });
+      const ws = windowScore(r.samples, performance.now(), r.settings.windowSec * 1000, r.settings.minValidSec * 1000, r.settings.noFaceIsDistracted);
+      setLive((prev) => ({ ...prev, totals: r.totals, windowScore: ws }));
+    }
+    setPendingAway(awayQueue.current[0] ?? null);
   }, []);
 
   return { pendingAway, logAway, awayLog: () => s.current.away, videoRef, canvasRef, phase, camera, error, live, record, start, pause, resume, end, reset: () => setP("idle") };

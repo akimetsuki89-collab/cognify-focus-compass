@@ -4,8 +4,8 @@
  *
  * Score = estimated attentive duration / valid observation duration × 100
  * A frame interval is "valid" when a face was detected and pose could be computed.
- * Missing-face, unavailable-tracking, hidden-tab and paused time are tracked
- * separately and never count as attentive OR inattentive.
+ * Missing-face time lowers focus when enabled; labeled away distractions also
+ * count as inattentive. Study-away, unavailable and paused time are excluded.
  */
 
 export type Pt = { x: number; y: number; z?: number };
@@ -185,6 +185,11 @@ export function attentionPercent(attentiveMs: number, validMs: number, minValidM
   return Math.round((attentiveMs / validMs) * 1000) / 10;
 }
 
+/** User-labeled away time: study is neutral; wasting time lowers focus. */
+export function accumulateAway(t: Totals, kind: "study" | "distraction" | "unknown", ms: number): Totals {
+  return kind === "distraction" ? accumulate(t, "inattentive", false, ms, null) : t;
+}
+
 export function blinkRatePerMin(blinks: number, observedMs: number, minMs = 30000) {
   if (observedMs < minMs) return null;
   return Math.round((blinks / (observedMs / 60000)) * 10) / 10;
@@ -201,10 +206,11 @@ export function windowScore(
   let valid = 0;
   let att = 0;
   for (const s of samples) {
-    if (s.t < now - windowMs) continue;
+    const dt = Math.max(0, Math.min(s.t, now) - Math.max(s.t - s.dt, now - windowMs));
+    if (dt === 0) continue;
     if (s.cls === "attentive" || s.cls === "inattentive" || (noFaceIsDistracted && s.cls === "noFace")) {
-      valid += s.dt;
-      if (s.cls === "attentive") att += s.dt;
+      valid += dt;
+      if (s.cls === "attentive") att += dt;
     }
   }
   return attentionPercent(att, valid, minValidMs);
