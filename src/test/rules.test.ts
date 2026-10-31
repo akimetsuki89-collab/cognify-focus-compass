@@ -1,9 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { accumulate, attentionPercent, blinkRatePerMin, classifyFrame, emptyTotals, DEFAULT_ATTENTION, BlinkDetector } from "@/lib/attention";
+import { accumulate, accumulateAway, windowScore, attentionPercent, blinkRatePerMin, classifyFrame, emptyTotals, DEFAULT_ATTENTION, BlinkDetector } from "@/lib/attention";
 import { scoreAnswers, topPreferences, QUESTIONS } from "@/lib/quiz";
 import { clampCompleted } from "@/routes/study";
 
 describe("attention rules", () => {
+  it("wasting time in another tab lowers focus", () => {
+    const t = accumulateAway(accumulate(emptyTotals(), "attentive", true, 10000, null), "distraction", 10000);
+    expect(attentionPercent(t.attentiveMs, t.validMs)).toBe(50);
+  });
+  it("studying in another tab does not lower focus", () => {
+    const t = accumulateAway(accumulate(emptyTotals(), "attentive", true, 10000, null), "study", 10000);
+    expect(attentionPercent(t.attentiveMs, t.validMs)).toBe(100);
+    expect(t.validMs).toBe(10000);
+  });
+  it("away distractions also lower the rolling score, clipped to its window", () => {
+    expect(windowScore([{ t: 40000, dt: 40000, cls: "inattentive" }, { t: 50000, dt: 10000, cls: "attentive" }], 50000, 30000, 10000)).toBe(33.3);
+  });
   it("percentage = attentive / valid × 100", () => {
     expect(attentionPercent(30000, 60000)).toBe(50);
   });

@@ -15,3 +15,4 @@
 - MediaPipe is dynamically imported inside the session hook with a pinned CDN wasm version matching package.json — avoids SSR import errors and version mismatch.
 - AI calls (topic self-test questions) go through createServerFn in src/lib/quizgen.functions.ts using @lovable.dev/ai-gateway — keeps the key server-side.
 - Browsers can't see other tabs/apps, so the App Log records time away via the Page Visibility API plus user labels/launch-from-Cognify; never claim automatic app detection.
+- Queue away intervals outside React state updaters and score their labels through the pure attention functions; this prevents lost intervals and duplicate accounting in Strict Mode.

@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Play, Pause, Square, Camera, CameraOff, Info, AlertTriangle, Loader2, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AttentionTimeline, Card, MetricCard, PageHeader, ProgressRing, SectionTitle } from "@/components/kit";
 import { useFocusSession } from "@/hooks/useFocusSession";
 import { attentionPercent, blinkRatePerMin } from "@/lib/attention";
@@ -35,13 +36,6 @@ function SessionPage() {
   const { live, phase, camera } = fs;
   const [apps] = useApps();
   const opened = useRef<AppEntry | null>(null);
-  useEffect(() => {
-    if (fs.pendingAway && opened.current) {
-      const a = opened.current;
-      opened.current = null;
-      fs.logAway({ appId: a.id, name: a.name, kind: a.kind });
-    }
-  }, [fs.pendingAway, fs]);
   const studyApps = apps.filter((a) => a.kind === "study" && a.url);
   const active = phase === "running" || phase === "paused";
   const pct = attentionPercent(live.totals.attentiveMs, live.totals.validMs, settings.minValidSec * 1000);
@@ -86,24 +80,27 @@ function SessionPage() {
             <div className="absolute right-3 top-3 rounded-full bg-panel/80 px-3 py-1.5 font-mono text-sm backdrop-blur">{fmtClock(live.activeMs)}</div>
           </div>
 
-          {fs.pendingAway && !opened.current && (
-            <Card className="border-warning/50">
-              <div className="font-semibold">You were away for {fmtDuration(fs.pendingAway.ms)} — what were you using?</div>
+          <Dialog open={!!fs.pendingAway} onOpenChange={(open) => { if (!open) { fs.logAway({ appId: null, name: "Skipped", kind: "unknown" }); opened.current = null; } }}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Were you studying or wasting time?</DialogTitle>
+                <DialogDescription>You were away for {fmtDuration(fs.pendingAway?.ms ?? 0)}{opened.current ? ` after opening ${opened.current.name}` : ""}.</DialogDescription>
+              </DialogHeader>
               <div className="mt-3 flex flex-wrap gap-2">
                 {apps.map((a) => (
                   <Button key={a.id} size="sm" variant={a.kind === "study" ? "secondary" : "outline"} onClick={() => fs.logAway({ appId: a.id, name: a.name, kind: a.kind })}>{a.name}</Button>
                 ))}
-                <Button size="sm" variant="secondary" onClick={() => fs.logAway({ appId: null, name: "Other study", kind: "study" })}>Other (study)</Button>
-                <Button size="sm" variant="outline" onClick={() => fs.logAway({ appId: null, name: "Other (not study)", kind: "distraction" })}>Other (not study)</Button>
+                <Button variant="secondary" onClick={() => { fs.logAway({ appId: null, name: "Studying", kind: "study" }); opened.current = null; }}>Studying</Button>
+                <Button variant="outline" onClick={() => { fs.logAway({ appId: null, name: "Wasting time", kind: "distraction" }); opened.current = null; }}>Wasting time</Button>
                 <Button size="sm" variant="ghost" onClick={() => fs.logAway({ appId: null, name: "Skipped", kind: "unknown" })}>Skip</Button>
               </div>
               {!apps.length && <p className="mt-2 text-xs text-muted-foreground">Tip: add your sites in <Link to="/apps" className="text-primary underline">App Log</Link> for one-tap labels.</p>}
-            </Card>
-          )}
+            </DialogContent>
+          </Dialog>
 
           {active && studyApps.length > 0 && (
             <Card>
-              <SectionTitle hint="Opening from here logs it as study time">Open a study app</SectionTitle>
+              <SectionTitle>Open a study app</SectionTitle>
               <div className="flex flex-wrap gap-2">
                 {studyApps.map((a) => (
                   <Button key={a.id} asChild size="sm" variant="outline"><a href={a.url} target="_blank" rel="noreferrer" onClick={() => { opened.current = a; }}>{a.name}</a></Button>
@@ -195,7 +192,7 @@ function SessionPage() {
             <ul className="list-disc space-y-1.5 pl-5 text-muted-foreground">
               <li>A frame is <b className="text-foreground">valid</b> when a face is found and head pose is computed.</li>
               <li>It's <b className="text-foreground">attentive</b> when head yaw ≤ {settings.yawThreshold}°, pitch ≤ {settings.pitchThreshold}°, iris offset ≤ {settings.gazeThreshold}, and eyes aren't closed longer than {settings.closedEyesMaxMs} ms.</li>
-              <li>Score = attentive time ÷ observed time × 100. {settings.noFaceIsDistracted ? "Time with no face detected counts as not attentive and lowers the score." : "Missing-face time is excluded."} Hidden-tab and paused time are excluded.</li>
+              <li>Score = attentive time ÷ observed time × 100. {settings.noFaceIsDistracted ? "Time with no face detected counts as not attentive and lowers the score." : "Missing-face time is excluded."} Away time labeled wasting time lowers focus; studying or skipped time is excluded. Paused time is excluded.</li>
               <li>Blinks use eye-aspect-ratio below {settings.earThreshold} for 50–500 ms. Blink rate is shown separately and does not affect the score.</li>
               <li>Tab inactivity only means this tab was hidden — Cognify cannot see other apps or tabs.</li>
               <li>This is an experimental estimate, not a validated measure of concentration. <Link to="/settings" className="text-primary underline">Adjust thresholds</Link>.</li>
