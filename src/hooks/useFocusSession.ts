@@ -17,6 +17,7 @@ import {
   type Totals,
 } from "@/lib/attention";
 import { uid, type AwayEntry, type SessionRecord, type Settings } from "@/lib/data";
+import { openBackgroundCamera } from "@/lib/background-camera";
 
 const MP_VERSION = "1.1.1";
 const WASM_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/wasm`;
@@ -96,6 +97,8 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
   const [live, setLive] = useState<LiveMetrics>(initialLive);
   const [record, setRecord] = useState<SessionRecord | null>(null);
   const [pendingAway, setPendingAway] = useState<{ at: number; ms: number } | null>(null);
+  const [floatingCamera, setFloatingCamera] = useState(false);
+  const [backgroundError, setBackgroundError] = useState<string | null>(null);
   const awayQueue = useRef<{ at: number; ms: number; t: number }[]>([]);
 
   const s = useRef({
@@ -106,6 +109,8 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     landmarker: null as any,
     raf: 0,
+    clock: null as Window | null,
+    floating: null as Awaited<ReturnType<typeof openBackgroundCamera>> | null,
     startedAt: 0,
     activeAccum: 0,
     runStart: 0,
@@ -138,7 +143,11 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
 
   const stopCamera = useCallback(() => {
     const r = s.current;
-    cancelAnimationFrame(r.raf);
+    (r.clock ?? window).cancelAnimationFrame(r.raf);
+    r.floating?.window.close();
+    r.floating = null;
+    r.clock = null;
+    setFloatingCamera(false);
     r.stream?.getTracks().forEach((t) => t.stop());
     r.stream = null;
     if (videoRef.current) videoRef.current.srcObject = null;
@@ -160,14 +169,16 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
     const color = getComputedStyle(document.documentElement).getPropertyValue("--primary-glow").trim() || "lime";
     ctx.fillStyle = color;
     for (let i = 0; i < lm.length; i += 2) {
-      ctx.fillRect(lm[i]!.x * c.width - 1, lm[i]!.y * c.height - 1, 2, 2);
+      const p = lm[i];
+      if (p) ctx.fillRect(p.x * c.width - 1, p.y * c.height - 1, 2, 2);
     }
     ctx.strokeStyle = color;
     ctx.lineWidth = 2;
     for (const eye of [LEFT_EYE, RIGHT_EYE]) {
       ctx.beginPath();
       eye.forEach((idx, k) => {
-        const p = lm[idx]!;
+        const p = lm[idx];
+        if (!p) return;
         if (k === 0) ctx.moveTo(p.x * c.width, p.y * c.height);
         else ctx.lineTo(p.x * c.width, p.y * c.height);
       });
@@ -179,11 +190,14 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
   const loop = useCallback(() => {
     const r = s.current;
     if (r.phase !== "running" || !r.landmarker || !videoRef.current) return;
-    if (document.hidden) return;
-    const v = videoRef.current;
+    const floating = r.floating && !r.floating.window.closed ? r.floating : null;
+    if (document.hidden && (!floating || floating.window.document.hidden)) return;
+    const v = floating?.video ?? videoRef.current;
     const now = performance.now();
     if (v.readyState >= 2 && v.currentTime !== r.lastVideoTime) {
       r.lastVideoTime = v.currentTime;
+      // Never interpret a stalled camera's delayed eye reopening as a blink.
+      if (r.lastT !== null && now - r.lastT > 1000) r.blink.update(null, now);
       let cls: FrameClass = "unavailable";
       let screen = false;
       try {
@@ -221,15 +235,53 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
         const dt = now - r.lastT;
         // Large gaps (stalls) are counted as unavailable tracking, never attentive.
         const c = dt > 1000 ? "unavailable" : (r.prevCls ?? cls);
-        r.totals = accumulate(r.totals, c, screen && c !== "unavailable", dt, r.prevInterval, r.settings.noFaceIsDistracted);
+        const previous = r.totals;
+        r.totals = accumulate(previous, c, screen && c !== "unavailable", dt, r.prevInterval, r.settings.noFaceIsDistracted);
+        // Keep camera diagnostics/blinks while away, but let the return label
+        // decide focus attribution. This avoids charging the same time twice.
+        if (document.hidden) {
+          r.totals = { ...r.totals, attentiveMs: previous.attentiveMs, validMs: previous.validMs, screenDirectedMs: previous.screenDirectedMs };
+        }
         r.prevInterval = c;
-        r.samples.push({ t: now, dt, cls: c });
+        if (!document.hidden) r.samples.push({ t: now, dt, cls: c });
       }
       r.lastT = now;
       r.prevCls = cls;
     }
-    r.raf = requestAnimationFrame(loop);
+    if (floating) floating.status.textContent = `${r.phase === "running" ? "Live" : "Paused"} · ${r.frame.face === "detected" ? "Face detected" : "No face detected"} · ${r.blink.blinks} blinks`;
+    r.clock = floating?.window ?? window;
+    r.raf = r.clock.requestAnimationFrame(loop);
   }, []);
+
+  const openFloatingCamera = useCallback(async () => {
+    const r = s.current;
+    if (!r.stream || r.floating) return;
+    setBackgroundError(null);
+    try {
+      const floating = await openBackgroundCamera(r.stream);
+      if (!r.stream || (r.phase !== "running" && r.phase !== "paused")) { floating.window.close(); return; }
+      (r.clock ?? window).cancelAnimationFrame(r.raf);
+      r.floating = floating;
+      r.lastVideoTime = -1;
+      r.lastT = null;
+      setFloatingCamera(true);
+      floating.window.addEventListener("pagehide", () => {
+        if (r.floating !== floating) return;
+        floating.window.cancelAnimationFrame(r.raf);
+        r.floating = null;
+        r.clock = window;
+        r.lastT = null;
+        r.lastVideoTime = -1;
+        r.blink.update(null, performance.now());
+        setFloatingCamera(false);
+        if (r.phase === "running") r.raf = window.requestAnimationFrame(loop);
+      }, { once: true });
+      if (r.phase === "running") loop();
+      else floating.status.textContent = "Cognify · Session paused";
+    } catch (e) {
+      setBackgroundError(e instanceof Error ? e.message : "The floating camera could not open in this browser.");
+    }
+  }, [loop]);
 
   // Live UI refresh + timeline sampling (timestamp-based, not frame-counted)
   useEffect(() => {
@@ -268,6 +320,8 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
         r.tabHiddenCount += 1;
         r.hiddenStart = performance.now();
         r.lastT = null; // don't attribute the hidden gap to any frame class
+        (r.clock ?? window).cancelAnimationFrame(r.raf);
+        if (r.phase === "running" && r.useCamera) loop();
       } else if (r.hiddenStart) {
         const ms = performance.now() - r.hiddenStart;
         r.hiddenAccum += ms;
@@ -279,10 +333,10 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
         r.hiddenStart = 0;
         r.lastT = null;
         r.prevCls = null;
-        r.blink.update(null, performance.now());
+        if (!r.floating) r.blink.update(null, performance.now());
         if (r.phase === "running" && r.useCamera) {
-          cancelAnimationFrame(r.raf);
-          r.raf = requestAnimationFrame(loop);
+          (r.clock ?? window).cancelAnimationFrame(r.raf);
+          loop();
         }
       }
     };
@@ -368,7 +422,8 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
     if (r.phase !== "running") return;
     r.activeAccum += performance.now() - r.runStart;
     r.pauseStart = performance.now();
-    cancelAnimationFrame(r.raf);
+    (r.clock ?? window).cancelAnimationFrame(r.raf);
+    if (r.floating) r.floating.status.textContent = "Cognify · Session paused";
     r.lastT = null;
     setP("paused");
   }, []);
@@ -380,7 +435,7 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
     r.runStart = performance.now();
     r.lastT = null;
     setP("running");
-    if (r.useCamera) r.raf = requestAnimationFrame(loop);
+    if (r.useCamera) loop();
   }, [loop]);
 
   const end = useCallback(() => {
@@ -443,5 +498,5 @@ export function useFocusSession(settings: Settings, onSave: (r: SessionRecord) =
     setPendingAway(awayQueue.current[0] ?? null);
   }, []);
 
-  return { pendingAway, logAway, awayLog: () => s.current.away, videoRef, canvasRef, phase, camera, error, live, record, start, pause, resume, end, reset: () => setP("idle") };
+  return { floatingCamera, backgroundError, openFloatingCamera, pendingAway, logAway, awayLog: () => s.current.away, videoRef, canvasRef, phase, camera, error, live, record, start, pause, resume, end, reset: () => setP("idle") };
 }

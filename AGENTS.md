@@ -16,3 +16,4 @@
 - AI calls (topic self-test questions) go through createServerFn in src/lib/quizgen.functions.ts using @lovable.dev/ai-gateway — keeps the key server-side.
 - Browsers can't see other tabs/apps, so the App Log records time away via the Page Visibility API plus user labels/launch-from-Cognify; never claim automatic app detection.
 - Queue away intervals outside React state updaters and score their labels through the pure attention functions; this prevents lost intervals and duplicate accounting in Strict Mode.
+- Background camera tracking uses a visible Document Picture-in-Picture window (or best-effort popup) as the video source and animation clock; hidden-frame diagnostics do not enter focus totals, so return labels remain authoritative without double counting.
