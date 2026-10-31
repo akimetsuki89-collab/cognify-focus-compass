@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { Play, Pause, Square, Camera, CameraOff, Info, AlertTriangle, Loader2, RotateCcw } from "lucide-react";
+import { Play, Pause, Square, Camera, CameraOff, Info, AlertTriangle, Loader2, RotateCcw, PictureInPicture2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -144,9 +144,12 @@ function SessionPage() {
                   <Button size="lg" variant="secondary" onClick={fs.resume}><RotateCcw className="h-4 w-4" /> Resume Session</Button>
                 )}
                 <Button size="lg" variant="destructive" onClick={fs.end}><Square className="h-4 w-4" /> End Session</Button>
+                {useCamera && <Button variant="outline" onClick={fs.openFloatingCamera} disabled={fs.floatingCamera}><PictureInPicture2 className="h-4 w-4" />{fs.floatingCamera ? "Floating camera open" : "Open floating camera"}</Button>}
                 <label className="ml-auto flex items-center gap-2 text-sm"><Switch checked={settings.overlay} onCheckedChange={(v) => setSettings((s) => ({ ...s, overlay: v }))} /> Overlay</label>
               </div>
             )}
+            {active && useCamera && <p className="mt-3 text-xs text-muted-foreground">{fs.floatingCamera ? "Camera and blink tracking continue while the floating camera stays visible. Minimized windows and browser suspension can interrupt tracking." : "Keep the floating camera visible while studying in another tab. Without it, your browser can pause camera and blink tracking."}</p>}
+            {fs.backgroundError && <p role="alert" className="mt-2 text-sm text-destructive">{fs.backgroundError}</p>}
           </Card>
 
           {settings.showTimeline && (
