@@ -127,6 +127,7 @@ function SessionPage() {
                   <label className="flex items-center gap-2 text-sm"><Switch checked={useCamera} onCheckedChange={setUseCamera} /> Use camera analysis</label>
                   <label className="flex items-center gap-2 text-sm"><Switch checked={settings.overlay} onCheckedChange={(v) => setSettings((s) => ({ ...s, overlay: v }))} /> Show landmark overlay</label>
                 </div>
+                {useCamera && <p className="flex items-center gap-2 text-xs text-muted-foreground"><PictureInPicture2 className="h-4 w-4" /> After you press Start, an "Open floating camera" button appears here so tracking continues in other tabs.</p>}
                 <div className="flex flex-wrap gap-2">
                   <Button size="lg" className="bg-gradient-primary shadow-elegant" disabled={phase === "starting"} onClick={() => fs.start({ useCamera, goal, subject, taskId })}>
                     {phase === "starting" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />} Start Session
