@@ -5,9 +5,13 @@ type PictureInPictureHost = Window & {
 /** A visible, same-origin window supplies video frames and an unthrottled animation clock. */
 export async function openBackgroundCamera(stream: MediaStream) {
   const host = window as PictureInPictureHost;
-  const floating = host.documentPictureInPicture
-    ? await host.documentPictureInPicture.requestWindow({ width: 360, height: 330 })
-    : window.open("", "cognify-camera", "popup,width=360,height=330");
+  // Picture-in-Picture only works in a top-level page (not inside the editor preview frame).
+  const topLevel = (() => { try { return window.self === window.top; } catch { return false; } })();
+  let floating: Window | null = null;
+  if (host.documentPictureInPicture && topLevel) {
+    try { floating = await host.documentPictureInPicture.requestWindow({ width: 360, height: 330 }); } catch { floating = null; }
+  }
+  floating ??= window.open("", "cognify-camera", "popup,width=360,height=330");
   if (!floating) throw new Error("Allow pop-ups for Cognify to open the floating camera.");
   try {
     const doc = floating.document;
