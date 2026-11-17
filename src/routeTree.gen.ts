@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppsRouteImport } from './routes/apps'
+import { Route as AssistantRouteImport } from './routes/assistant'
+import { Route as LanguagesRouteImport } from './routes/languages'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as SelfTestRouteImport } from './routes/self-test'
@@ -29,6 +31,16 @@ const IndexRoute = IndexRouteImport.update({
 const AppsRoute = AppsRouteImport.update({
   id: '/apps',
   path: '/apps',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssistantRoute = AssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LanguagesRoute = LanguagesRouteImport.update({
+  id: '/languages',
+  path: '/languages',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -80,6 +92,8 @@ const SessionsIdRoute = SessionsIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/apps': typeof AppsRoute
+  '/assistant': typeof AssistantRoute
+  '/languages': typeof LanguagesRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/self-test': typeof SelfTestRoute
@@ -93,6 +107,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/apps': typeof AppsRoute
+  '/assistant': typeof AssistantRoute
+  '/languages': typeof LanguagesRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/self-test': typeof SelfTestRoute
@@ -107,6 +123,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/apps': typeof AppsRoute
+  '/assistant': typeof AssistantRoute
+  '/languages': typeof LanguagesRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/self-test': typeof SelfTestRoute
@@ -122,6 +140,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/apps'
+    | '/assistant'
+    | '/languages'
     | '/profile'
     | '/progress'
     | '/self-test'
@@ -135,6 +155,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/apps'
+    | '/assistant'
+    | '/languages'
     | '/profile'
     | '/progress'
     | '/self-test'
@@ -148,6 +170,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/apps'
+    | '/assistant'
+    | '/languages'
     | '/profile'
     | '/progress'
     | '/self-test'
@@ -162,6 +186,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppsRoute: typeof AppsRoute
+  AssistantRoute: typeof AssistantRoute
+  LanguagesRoute: typeof LanguagesRoute
   ProfileRoute: typeof ProfileRoute
   ProgressRoute: typeof ProgressRoute
   SelfTestRoute: typeof SelfTestRoute
@@ -187,6 +213,20 @@ declare module '@tanstack/react-router' {
       path: '/apps'
       fullPath: '/apps'
       preLoaderRoute: typeof AppsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/assistant': {
+      id: '/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof AssistantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/languages': {
+      id: '/languages'
+      path: '/languages'
+      fullPath: '/languages'
+      preLoaderRoute: typeof LanguagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -258,6 +298,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppsRoute: AppsRoute,
+  AssistantRoute: AssistantRoute,
+  LanguagesRoute: LanguagesRoute,
   ProfileRoute: ProfileRoute,
   ProgressRoute: ProgressRoute,
   SelfTestRoute: SelfTestRoute,

@@ -12,12 +12,15 @@ import {
   ListChecks,
   AppWindow,
   X,
+  Languages,
+  Mic,
   PanelLeftClose,
   PanelLeftOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/lib/data";
 import { Logo } from "./Logo";
+import { useApplyLang, useT } from "@/lib/i18n";
 
 const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -28,6 +31,8 @@ const NAV = [
   { to: "/apps", label: "App Log", icon: AppWindow },
   { to: "/profile", label: "Learning Profile", icon: Compass },
   { to: "/progress", label: "Progress", icon: LineChart },
+  { to: "/assistant", label: "Voice Assistant", icon: Mic },
+  { to: "/languages", label: "Languages", icon: Languages },
   { to: "/settings", label: "Settings", icon: SettingsIcon },
 ] as const;
 
@@ -47,6 +52,8 @@ function useTheme() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   useTheme();
+  useApplyLang();
+  const t = useT();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -60,7 +67,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link
           key={to}
           to={to}
-          title={label}
+          title={t(label)}
           className={cn(
             "group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
             "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
@@ -70,7 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           {isActive(to) && <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r bg-sidebar-primary" />}
           <Icon className={cn("h-[18px] w-[18px] shrink-0", isActive(to) && "text-sidebar-primary")} />
-          {!compact && <span>{label}</span>}
+          {!compact && <span>{t(label)}</span>}
         </Link>
       ))}
     </nav>
@@ -81,7 +88,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Desktop / tablet sidebar */}
       <aside
         className={cn(
-          "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-sidebar-border bg-sidebar p-3 transition-[width] duration-200 md:flex",
+          "sticky top-0 hidden h-screen shrink-0 flex-col border-e border-sidebar-border bg-sidebar p-3 transition-[width] duration-200 md:flex",
           collapsed ? "w-[72px]" : "w-[72px] lg:w-64",
         )}
       >
@@ -90,7 +97,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {!collapsed && (
             <div className="hidden lg:block">
               <div className="font-display text-base font-bold tracking-wide text-sidebar-accent-foreground">COGNIFY</div>
-              <div className="text-[11px] text-sidebar-foreground/60">Focus Intelligence</div>
+              <div className="text-[11px] text-sidebar-foreground/60">{t("Focus Intelligence")}</div>
             </div>
           )}
         </div>
@@ -102,7 +109,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="hidden w-full items-center justify-center gap-2 rounded-lg py-2 text-xs text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground lg:flex"
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
-            {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <><PanelLeftClose className="h-4 w-4" /> Collapse</>}
+            {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <><PanelLeftClose className="h-4 w-4" /> {t("Collapse")}</>}
           </button>
           {!collapsed && (
             <div className="hidden rounded-lg border border-sidebar-border p-3 lg:block">

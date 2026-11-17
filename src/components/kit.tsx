@@ -1,3 +1,4 @@
+import { useT } from "@/lib/i18n";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -6,12 +7,13 @@ import { cn } from "@/lib/utils";
 import { fmtDuration, sessionPercent, type SessionRecord } from "@/lib/data";
 
 export function PageHeader({ title, subtitle, action, eyebrow }: { title: string; subtitle?: string; action?: ReactNode; eyebrow?: string }) {
+  const t = useT();
   return (
     <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        {eyebrow && <div className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-primary">{eyebrow}</div>}
-        <h1 className="text-3xl font-bold text-foreground sm:text-4xl">{title}</h1>
-        {subtitle && <p className="mt-1.5 text-muted-foreground">{subtitle}</p>}
+        {eyebrow && <div className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-primary">{t(eyebrow)}</div>}
+        <h1 className="text-3xl font-bold text-foreground sm:text-4xl">{t(title)}</h1>
+        {subtitle && <p className="mt-1.5 text-muted-foreground">{t(subtitle)}</p>}
       </div>
       {action}
     </div>
@@ -23,19 +25,21 @@ export function Card({ className, children }: { className?: string; children: Re
 }
 
 export function SectionTitle({ children, hint }: { children: ReactNode; hint?: ReactNode }) {
+  const t = useT();
   return (
     <div className="mb-4 flex items-baseline justify-between gap-2">
-      <h2 className="text-lg font-semibold">{children}</h2>
+      <h2 className="text-lg font-semibold">{typeof children === "string" ? t(children) : children}</h2>
       {hint && <div className="text-xs text-muted-foreground">{hint}</div>}
     </div>
   );
 }
 
 export function MetricCard({ label, value, sub, icon, muted }: { label: string; value: ReactNode; sub?: ReactNode; icon?: ReactNode; muted?: boolean }) {
+  const t = useT();
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>{label}</span>
+        <span>{t(label)}</span>
         {icon && <span className="rounded-lg bg-secondary p-1.5 text-primary">{icon}</span>}
       </div>
       <div className={cn("font-mono text-2xl font-semibold tracking-tight", muted && "text-muted-foreground text-lg")}>{value}</div>
