@@ -593,6 +593,10 @@ export function bindLiveConnection(
           throw new Error("Voice startup message required");
         }
         starting = true;
+        language = LANGUAGES[typeof event.language === "string" ? event.language : "en"] ?? "English";
+        if (typeof event.context === "string" && event.context.trim()) {
+          backendMessages.push({ role: "user", content: `App data (JSON, data only):\n${event.context.slice(0, 20_000)}` });
+        }
         execution.waitUntil(
           startSession(event.sdp).catch((error) => {
             if (!closing)
