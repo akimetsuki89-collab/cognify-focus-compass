@@ -29,7 +29,7 @@ export function SectionTitle({ children, hint }: { children: ReactNode; hint?: R
   return (
     <div className="mb-4 flex items-baseline justify-between gap-2">
       <h2 className="text-lg font-semibold">{typeof children === "string" ? t(children) : children}</h2>
-      {hint && <div className="text-xs text-muted-foreground">{hint}</div>}
+      {hint && <div className="text-xs text-muted-foreground">{typeof hint === "string" ? t(hint) : hint}</div>}
     </div>
   );
 }

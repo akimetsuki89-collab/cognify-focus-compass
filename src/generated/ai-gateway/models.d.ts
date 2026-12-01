@@ -22,7 +22,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
  */
-declare namespace ModelContract_a738949d5a7e663e {
+declare namespace ModelContract_04aaf73d38db5469 {
 export type paths = Record<string, never>;
 export type webhooks = Record<string, never>;
 export interface components {
@@ -47,7 +47,7 @@ export interface components {
             input?: components["schemas"]["LiveInitialItem"][] | null;
             instructions?: string | null;
             
-            model: "openai/gpt-live-1";
+            model: "openai/gpt-live-1.1";
             
             store?: false;
         };
@@ -572,27 +572,27 @@ export type operations = Record<string, never>;
 }
 declare module "@lovable.dev/ai-gateway" {
   interface GeneratedModelsBySurface {
-    "chat-completions": "google/gemini-2.5-flash" | "google/gemini-2.5-flash-image" | "google/gemini-2.5-flash-lite" | "google/gemini-2.5-pro" | "google/gemini-3-flash-preview" | "google/gemini-3-pro-image" | "google/gemini-3.1-flash-image" | "google/gemini-3.1-flash-lite" | "google/gemini-3.1-pro-preview" | "google/gemini-3.5-flash" | "google/gemini-3.6-flash" | "google/gemini-3.7-flash" | "google/gemini-3.8-flash" | "openai/chat-latest" | "openai/gpt-5" | "openai/gpt-5-mini" | "openai/gpt-5-nano" | "openai/gpt-5.2" | "openai/gpt-5.4" | "openai/gpt-5.4-mini" | "openai/gpt-5.4-nano" | "openai/gpt-5.5" | "openai/gpt-5.6-luna" | "openai/gpt-5.6-sol" | "openai/gpt-5.6-terra" | "openai/gpt-6-astra";
+    "chat-completions": "google/gemini-2.5-flash-image" | "google/gemini-3-flash-preview" | "google/gemini-3-pro-image" | "google/gemini-3.1-flash-image" | "google/gemini-3.1-flash-lite" | "google/gemini-3.1-pro-preview" | "google/gemini-3.5-flash" | "google/gemini-3.7-flash" | "google/gemini-3.8-flash" | "openai/chat-latest" | "openai/gpt-5" | "openai/gpt-5-mini" | "openai/gpt-5-nano" | "openai/gpt-5.2" | "openai/gpt-5.4" | "openai/gpt-5.4-mini" | "openai/gpt-5.4-nano" | "openai/gpt-5.5" | "openai/gpt-5.6-luna" | "openai/gpt-5.6-sol" | "openai/gpt-5.6-terra" | "openai/gpt-6-astra";
     "responses": "openai/chat-latest" | "openai/gpt-5" | "openai/gpt-5-mini" | "openai/gpt-5-nano" | "openai/gpt-5.2" | "openai/gpt-5.4" | "openai/gpt-5.4-mini" | "openai/gpt-5.4-nano" | "openai/gpt-5.4-pro" | "openai/gpt-5.5" | "openai/gpt-5.5-pro" | "openai/gpt-5.6-luna" | "openai/gpt-5.6-sol" | "openai/gpt-5.6-terra" | "openai/gpt-6-astra";
     "messages": never;
     "interactions": never;
-    "image-generation": "google/gemini-2.5-flash-image" | "google/gemini-3-pro-image" | "google/gemini-3.1-flash-image" | "google/gemini-3.1-flash-lite-image" | "openai/gpt-image-1-mini" | "openai/gpt-image-2";
-    "image-edit": "openai/gpt-image-1-mini" | "openai/gpt-image-2";
+    "image-generation": "google/gemini-2.5-flash-image" | "google/gemini-3-pro-image" | "google/gemini-3.1-flash-image" | "google/gemini-3.1-flash-lite-image" | "openai/gpt-image-2";
+    "image-edit": "openai/gpt-image-2";
     "embeddings": "google/gemini-embedding-001" | "google/gemini-embedding-2" | "openai/text-embedding-3-large" | "openai/text-embedding-3-small";
     "speech": "google/gemini-2.5-flash-lite-preview-tts" | "google/gemini-2.5-flash-tts" | "google/gemini-2.5-pro-tts" | "google/gemini-3.1-flash-tts-preview" | "openai/gpt-4o-mini-tts";
     "transcription": "google/gemini-3.5-transcribe" | "openai/gpt-4o-mini-transcribe" | "openai/gpt-4o-transcribe";
     "music": never;
     "videos": "google/gemini-omni-1.1-flash" | "google/veo-3.1" | "google/veo-3.1-fast" | "google/veo-3.1-lite";
     "systemone": never;
-    "live": "openai/gpt-live-1";
+    "live": "openai/gpt-live-1.1";
   }
   interface LiveFieldsByModel {
-    "openai/gpt-live-1": ModelContract_a738949d5a7e663e.components["schemas"]["LiveRequest"];
+    "openai/gpt-live-1.1": ModelContract_04aaf73d38db5469.components["schemas"]["LiveRequest"];
   }
   interface LiveResponseByModel {
-    "openai/gpt-live-1": ModelContract_a738949d5a7e663e.components["schemas"]["LiveResponse"];
+    "openai/gpt-live-1.1": ModelContract_04aaf73d38db5469.components["schemas"]["LiveResponse"];
   }
   interface LiveEventByModel {
-    "openai/gpt-live-1": ModelContract_a738949d5a7e663e.components["schemas"]["LiveEvent"];
+    "openai/gpt-live-1.1": ModelContract_04aaf73d38db5469.components["schemas"]["LiveEvent"];
   }
 }

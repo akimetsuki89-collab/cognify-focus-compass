@@ -13,6 +13,7 @@ import { attentionPercent, blinkRatePerMin } from "@/lib/attention";
 import { fmtClock, fmtDuration, useApps, useSessions, useSettings, useTasks, type AppEntry } from "@/lib/data";
 import { pageMeta } from "@/lib/meta";
 import { cn } from "@/lib/utils";
+import { StudyAudioPlayer } from "@/components/StudyAudioPlayer";
 
 export const Route = createFileRoute("/session")({
   validateSearch: (s: { taskId?: unknown }): { taskId?: string | undefined } => ({ taskId: typeof s.taskId === "string" ? s.taskId : undefined }),
@@ -152,6 +153,8 @@ function SessionPage() {
             {active && useCamera && <p className="mt-3 text-xs text-muted-foreground">{fs.floatingCamera ? "Camera and blink tracking continue while the floating camera stays visible. Minimized windows and browser suspension can interrupt tracking." : "Keep the floating camera visible while studying in another tab. Without it, your browser can pause camera and blink tracking."}</p>}
             {fs.backgroundError && <p role="alert" className="mt-2 text-sm text-destructive">{fs.backgroundError}</p>}
           </Card>
+
+          <StudyAudioPlayer />
 
           {settings.showTimeline && (
             <Card>
