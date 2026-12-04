@@ -17,3 +17,6 @@
 - Browsers can't see other tabs/apps, so the App Log records time away via the Page Visibility API plus user labels/launch-from-Cognify; never claim automatic app detection.
 - Queue away intervals outside React state updaters and score their labels through the pure attention functions; this prevents lost intervals and duplicate accounting in Strict Mode.
 - Background camera tracking uses a visible Document Picture-in-Picture window (or best-effort popup) as the video source and animation clock; hidden-frame diagnostics do not enter focus totals, so return labels remain authoritative without double counting.
+- Live voice uses a server-owned relay and the AI Gateway SDK; keep call lifecycle and app-data snapshots server-coordinated, and never expose Gateway credentials in browser code.
+- Study-audio settings use the existing `cognify:` browser store, while a single Web Audio player serves both recommendation handoff and Focus Session playback.
+- Language preference remains browser-local and drives the shared translation dictionary plus document language and direction, including right-to-left Arabic.

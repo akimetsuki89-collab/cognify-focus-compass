@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppsRouteImport } from './routes/apps'
 import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as LanguagesRouteImport } from './routes/languages'
+import { Route as LearnAudioRouteImport } from './routes/learn-audio'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as SelfTestRouteImport } from './routes/self-test'
@@ -41,6 +42,11 @@ const AssistantRoute = AssistantRouteImport.update({
 const LanguagesRoute = LanguagesRouteImport.update({
   id: '/languages',
   path: '/languages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnAudioRoute = LearnAudioRouteImport.update({
+  id: '/learn-audio',
+  path: '/learn-audio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/apps': typeof AppsRoute
   '/assistant': typeof AssistantRoute
   '/languages': typeof LanguagesRoute
+  '/learn-audio': typeof LearnAudioRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/self-test': typeof SelfTestRoute
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/apps': typeof AppsRoute
   '/assistant': typeof AssistantRoute
   '/languages': typeof LanguagesRoute
+  '/learn-audio': typeof LearnAudioRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/self-test': typeof SelfTestRoute
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/apps': typeof AppsRoute
   '/assistant': typeof AssistantRoute
   '/languages': typeof LanguagesRoute
+  '/learn-audio': typeof LearnAudioRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/self-test': typeof SelfTestRoute
@@ -142,6 +151,7 @@ export interface FileRouteTypes {
     | '/apps'
     | '/assistant'
     | '/languages'
+    | '/learn-audio'
     | '/profile'
     | '/progress'
     | '/self-test'
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/apps'
     | '/assistant'
     | '/languages'
+    | '/learn-audio'
     | '/profile'
     | '/progress'
     | '/self-test'
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/apps'
     | '/assistant'
     | '/languages'
+    | '/learn-audio'
     | '/profile'
     | '/progress'
     | '/self-test'
@@ -188,6 +200,7 @@ export interface RootRouteChildren {
   AppsRoute: typeof AppsRoute
   AssistantRoute: typeof AssistantRoute
   LanguagesRoute: typeof LanguagesRoute
+  LearnAudioRoute: typeof LearnAudioRoute
   ProfileRoute: typeof ProfileRoute
   ProgressRoute: typeof ProgressRoute
   SelfTestRoute: typeof SelfTestRoute
@@ -227,6 +240,13 @@ declare module '@tanstack/react-router' {
       path: '/languages'
       fullPath: '/languages'
       preLoaderRoute: typeof LanguagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn-audio': {
+      id: '/learn-audio'
+      path: '/learn-audio'
+      fullPath: '/learn-audio'
+      preLoaderRoute: typeof LearnAudioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -300,6 +320,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppsRoute: AppsRoute,
   AssistantRoute: AssistantRoute,
   LanguagesRoute: LanguagesRoute,
+  LearnAudioRoute: LearnAudioRoute,
   ProfileRoute: ProfileRoute,
   ProgressRoute: ProgressRoute,
   SelfTestRoute: SelfTestRoute,

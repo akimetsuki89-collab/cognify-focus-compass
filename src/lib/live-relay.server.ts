@@ -1,5 +1,3 @@
-import process from "node:process";
-
 import {
   connectLive,
   streamResponse,
@@ -12,7 +10,6 @@ import {
 } from "@lovable.dev/ai-gateway";
 
 export type LiveConfig = {
-  key: string;
   liveModel: LiveModel;
   backendModel: ResponsesRequest["model"];
   openingInstructions?: string;
@@ -21,7 +18,7 @@ export type LiveConfig = {
 const LANGUAGES: Record<string, string> = { en: "English", ar: "Arabic", de: "German", fr: "French" };
 
 // Fill the literal model slugs from co-loaded knowledge before typechecking.
-const liveSettings = { liveModel: "openai/gpt-live-1", backendModel: "openai/gpt-6-astra" } as const;
+const liveSettings = { liveModel: "openai/gpt-live-1.1", backendModel: "openai/gpt-6-astra" } as const;
 
 export type LiveSocket = {
   readonly readyState: number;
@@ -48,11 +45,8 @@ type DelegationEvent = Extract<ProviderEvent, { type: "session.delegation.create
 type VoiceSession = Awaited<ReturnType<typeof connectLive>>;
 
 export function getLiveConfig(): LiveConfig {
-  const config: LiveConfig = {
-    ...liveSettings,
-    key: process.env["LOVABLE_API_KEY"] ?? "",
-  };
-  if ([config.key, config.liveModel, config.backendModel].some((value) => !value)) {
+  const config: LiveConfig = { ...liveSettings };
+  if ([config.liveModel, config.backendModel].some((value) => !value)) {
     throw new Error("Missing Live relay configuration");
   }
   return config;
@@ -200,7 +194,6 @@ async function answerQuestion(
         ],
       },
       {
-        apiKey: config.key,
         signal,
         maxRetries: 0,
         runId: correlation.runID,
@@ -562,7 +555,7 @@ export function bindLiveConnection(
         },
         transport: { type: "webrtc", sdp },
       },
-      { apiKey: config.key, signal: setupAbort.signal, runId: runID },
+      { signal: setupAbort.signal, runId: runID },
     );
     if (closing || browser.readyState !== 1) {
       execution.waitUntil(accepted.close());

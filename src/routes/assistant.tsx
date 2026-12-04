@@ -48,7 +48,8 @@ function AssistantPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Core feature" title="Voice Assistant" subtitle="Talk to your study tutor. Ask about any topic, get quizzed out loud, or ask about your focus stats and tasks." />
+      <PageHeader eyebrow={t("Core feature")} title={t("Voice Assistant")} subtitle={t("Talk to your study tutor. Ask about any topic, get quizzed out loud, or ask about your focus stats and tasks.")} />
+      <p className="mb-4 text-sm text-muted-foreground">{t("Starting a call shares your microphone audio and recent focus sessions, tasks, and quiz results with Cognify's AI for that call.")}</p>
       <div className="grid gap-6 lg:grid-cols-5">
         <Card className="flex flex-col items-center gap-5 py-10 text-center lg:col-span-2">
           <div className={`flex h-28 w-28 items-center justify-center rounded-full bg-gradient-primary shadow-elegant ${voice.status === "connected" ? "animate-pulse" : ""}`}>
@@ -63,7 +64,7 @@ function AssistantPage() {
               <Button size="lg" className="bg-gradient-primary shadow-elegant" onClick={() => { setLines([]); voice.start(); }}><Mic className="h-4 w-4" />{t("Start talking")}</Button>
             ) : (
               <>
-                <Button variant="outline" disabled={voice.status !== "connected"} onClick={() => voice.setMuted(!voice.muted)}>{voice.muted ? <><MicOff className="h-4 w-4" /> Unmute</> : <><Mic className="h-4 w-4" /> Mute</>}</Button>
+                <Button variant="outline" disabled={voice.status !== "connected"} onClick={() => voice.setMuted(!voice.muted)}>{voice.muted ? <><MicOff className="h-4 w-4" />{t("Unmute")}</> : <><Mic className="h-4 w-4" />{t("Mute")}</>}</Button>
                 <Button variant="destructive" disabled={voice.status === "stopping"} onClick={voice.stop}><PhoneOff className="h-4 w-4" /> {t("End call")}</Button>
               </>
             )}

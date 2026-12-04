@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import {
+  AudioLines,
   LayoutDashboard,
   ScanFace,
   BookOpenCheck,
@@ -27,6 +28,7 @@ const NAV = [
   { to: "/session", label: "Focus Session", icon: ScanFace },
   { to: "/study", label: "Study", icon: BookOpenCheck },
   { to: "/articles", label: "Articles", icon: Newspaper },
+  { to: "/learn-audio", label: "Learn About Audio", icon: AudioLines },
   { to: "/self-test", label: "Self-Test", icon: ListChecks },
   { to: "/apps", label: "App Log", icon: AppWindow },
   { to: "/profile", label: "Learning Profile", icon: Compass },

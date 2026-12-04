@@ -141,7 +141,10 @@ export async function playStudyAudio(settings: StudyAudioSettings, onEnded?: () 
     }
   }
 
-  const state: Playback = { context, sources, master, left, right, ambientFilter, ambientGain, timer: 0, onEnded };
+  const state: Playback = {
+    context, sources, master, left, right, ambientFilter, ambientGain, timer: 0,
+    ...(onEnded ? { onEnded } : {}),
+  };
   state.timer = window.setTimeout(() => stopStudyAudio(), Math.max(1, settings.durationMinutes) * 60_000);
   playback = state;
 }
