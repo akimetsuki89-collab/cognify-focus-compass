@@ -191,8 +191,8 @@ export function useT() {
 export function useApplyLang() {
   const [lang] = useLang();
   useEffect(() => {
-    const info = LANGS.find((l) => l.code === lang) ?? LANGS[0];
-    document.documentElement.lang = info.code;
-    document.documentElement.dir = info.dir;
+    const info = LANGS.find((l) => l.code === lang);
+    document.documentElement.lang = info?.code ?? "en";
+    document.documentElement.dir = info?.dir ?? "ltr";
   }, [lang]);
 }
