@@ -9,10 +9,10 @@ import { fmtDuration, sessionPercent, type SessionRecord } from "@/lib/data";
 export function PageHeader({ title, subtitle, action, eyebrow }: { title: string; subtitle?: string; action?: ReactNode; eyebrow?: string }) {
   const t = useT();
   return (
-    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-7 flex flex-col gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        {eyebrow && <div className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-primary">{t(eyebrow)}</div>}
-        <h1 className="text-3xl font-bold text-foreground sm:text-4xl">{t(title)}</h1>
+        {eyebrow && <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-primary"><span aria-hidden="true" className="size-2 rotate-45 rounded-[2px] bg-chart-2" />{t(eyebrow)}</div>}
+        <h1 className="text-3xl font-bold leading-tight text-foreground sm:text-4xl">{t(title)}</h1>
         {subtitle && <p className="mt-1.5 text-muted-foreground">{t(subtitle)}</p>}
       </div>
       {action}
@@ -27,7 +27,7 @@ export function Card({ className, children }: { className?: string; children: Re
 export function SectionTitle({ children, hint }: { children: ReactNode; hint?: ReactNode }) {
   const t = useT();
   return (
-    <div className="mb-4 flex items-baseline justify-between gap-2">
+    <div className="mb-5 flex items-baseline justify-between gap-2 border-b border-border/70 pb-3">
       <h2 className="text-lg font-semibold">{typeof children === "string" ? t(children) : children}</h2>
       {hint && <div className="text-xs text-muted-foreground">{typeof hint === "string" ? t(hint) : hint}</div>}
     </div>
@@ -36,24 +36,33 @@ export function SectionTitle({ children, hint }: { children: ReactNode; hint?: R
 
 export function MetricCard({ label, value, sub, icon, muted }: { label: string; value: ReactNode; sub?: ReactNode; icon?: ReactNode; muted?: boolean }) {
   const t = useT();
+  const tone = label.toLowerCase().includes("blink")
+    ? "bg-chart-2/10 text-chart-2"
+    : label.toLowerCase().includes("screen")
+      ? "bg-chart-3/10 text-chart-3"
+      : label.toLowerCase().includes("status")
+        ? "bg-chart-4/15 text-chart-4"
+        : label.toLowerCase().includes("saved")
+          ? "bg-chart-5/10 text-chart-5"
+          : "bg-chart-1/10 text-chart-1";
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex items-center justify-between text-sm text-muted-foreground">
         <span>{t(label)}</span>
-        {icon && <span className="rounded-lg bg-secondary p-1.5 text-primary">{icon}</span>}
+        {icon && <span className={cn("rounded-md p-2", tone)}>{icon}</span>}
       </div>
-      <div className={cn("font-mono text-2xl font-semibold tracking-tight", muted && "text-muted-foreground text-lg")}>{value}</div>
+      <div className={cn("font-mono text-2xl font-semibold", muted && "text-muted-foreground text-lg")}>{value}</div>
       {sub && <div className="text-xs leading-relaxed text-muted-foreground">{sub}</div>}
     </Card>
   );
 }
 
-export function ProgressRing({ value, size = 120, stroke = 10, label }: { value: number | null; size?: number; stroke?: number; label?: string }) {
+export function ProgressRing({ value, size = 120, stroke = 10, label, tone = "default" }: { value: number | null; size?: number; stroke?: number; label?: string; tone?: "default" | "panel" }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const pct = value ?? 0;
   return (
-    <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
+    <div className={cn("relative inline-flex items-center justify-center", tone === "panel" ? "text-panel-foreground" : "text-foreground")} style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
         <circle cx={size / 2} cy={size / 2} r={r} strokeWidth={stroke} fill="none" className="stroke-secondary" />
         <circle
@@ -70,7 +79,7 @@ export function ProgressRing({ value, size = 120, stroke = 10, label }: { value:
       </svg>
       <div className="absolute text-center">
         <div className="font-mono text-2xl font-semibold">{value === null ? "—" : `${Math.round(value)}%`}</div>
-        {label && <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>}
+        {label && <div className={cn("text-[10px] uppercase tracking-wider", tone === "panel" ? "text-panel-muted" : "text-muted-foreground")}>{label}</div>}
       </div>
     </div>
   );
@@ -86,7 +95,7 @@ export function Bar({ value, className }: { value: number; className?: string })
 
 export function EmptyState({ icon, title, body, action }: { icon: ReactNode; title: string; body: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-10 text-center">
+    <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-border px-6 py-10 text-center">
       <div className="mb-3 rounded-full bg-secondary p-3 text-primary">{icon}</div>
       <div className="font-semibold">{title}</div>
       <p className="mt-1 max-w-sm text-sm text-muted-foreground">{body}</p>

@@ -71,13 +71,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           to={to}
           title={t(label)}
           className={cn(
-            "group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-            "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-            isActive(to) && "bg-sidebar-accent text-sidebar-accent-foreground",
+            "group relative flex items-center gap-3 rounded-md border border-transparent px-3 py-2.5 text-sm font-medium transition-all duration-200",
+            "text-sidebar-foreground/75 hover:bg-sidebar-accent/80 hover:text-sidebar-accent-foreground",
+            isActive(to) && "border-sidebar-border bg-sidebar-accent text-sidebar-accent-foreground shadow-sm",
             compact && "justify-center px-0",
           )}
         >
-          {isActive(to) && <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r bg-sidebar-primary" />}
+          {isActive(to) && <span className="absolute start-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-e bg-sidebar-primary" />}
           <Icon className={cn("h-[18px] w-[18px] shrink-0", isActive(to) && "text-sidebar-primary")} />
           {!compact && <span>{t(label)}</span>}
         </Link>
@@ -123,7 +123,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Mobile top bar */}
-      <div className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between border-b border-sidebar-border bg-sidebar px-4 md:hidden">
+      <div className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between border-b border-sidebar-border bg-sidebar/95 px-4 shadow-sm backdrop-blur-md md:hidden">
         <Link to="/" className="flex items-center gap-2">
           <Logo />
           <span className="font-display font-bold tracking-wide text-sidebar-accent-foreground">COGNIFY</span>
@@ -133,14 +133,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         </button>
       </div>
       {mobileOpen && (
-        <div className="fixed inset-x-0 top-14 z-30 border-b border-sidebar-border bg-sidebar p-3 md:hidden">
+        <div className="fixed inset-x-0 top-14 z-30 border-b border-sidebar-border bg-sidebar/98 p-3 shadow-lg backdrop-blur-md md:hidden">
           {nav(false)}
           <div className="mt-3 px-3 font-mono text-[11px] text-sidebar-foreground/60">COGNIFY v0.1 · Focus Intelligence</div>
         </div>
       )}
 
       <main className="min-w-0 flex-1 px-4 pb-16 pt-20 sm:px-6 md:pt-8 lg:px-10">
-        <div className="mx-auto w-full max-w-7xl">{children}</div>
+        <div className="mx-auto w-full max-w-[1480px]">{children}</div>
       </main>
     </div>
   );

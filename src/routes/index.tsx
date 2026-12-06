@@ -36,16 +36,21 @@ function Dashboard() {
         }
       />
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <Card className="flex items-center gap-5 md:col-span-2 xl:col-span-1 xl:row-span-2 xl:flex-col xl:justify-center">
-          <ProgressRing value={pct} size={140} label="Focus estimate" />
-          <div className="xl:text-center">
-            <div className="font-semibold">Estimated visual attention</div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {last ? (pct === null ? (last.cameraUsed ? "Not enough valid observations in the last session." : "Last session was timer-only.") : "From your most recent session.") : "No sessions yet."} Not a measure of thoughts or comprehension.
-            </p>
+      <section className="mb-5 grid items-center gap-5 overflow-hidden rounded-md bg-panel px-5 py-6 text-panel-foreground shadow-elegant sm:px-7 md:grid-cols-[auto_minmax(0,1fr)]">
+        <ProgressRing value={pct} size={144} stroke={11} label="Focus estimate" tone="panel" />
+        <div>
+          <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-panel-muted">
+            <span aria-hidden="true" className="size-2 rotate-45 rounded-[2px] bg-chart-2" />
+            {last ? "Latest session snapshot" : "Your focus snapshot"}
           </div>
-        </Card>
+          <h2 className="text-xl font-semibold">Estimated visual attention</h2>
+          <p className="mt-2 max-w-2xl text-sm text-panel-muted">
+            {last ? (pct === null ? (last.cameraUsed ? "Not enough valid observations in the last session." : "Last session was timer-only.") : "From your most recent session.") : "No sessions yet."} Not a measure of thoughts or comprehension.
+          </p>
+        </div>
+      </section>
+
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <MetricCard label="Attentive Time" icon={<Eye className="h-4 w-4" />} value={last?.cameraUsed ? fmtDuration(last.attentiveMs) : "—"} sub="Time classified as visually attentive" muted={!last?.cameraUsed} />
         <MetricCard label="Total Session Time" icon={<Timer className="h-4 w-4" />} value={last ? fmtDuration(last.totalMs) : "—"} sub="Active time, paused time excluded" muted={!last} />
         <MetricCard label="Blink Rate" icon={<Activity className="h-4 w-4" />} value={blink === null ? "Insufficient data" : `${blink} /min`} sub="Needs ≥30 s of valid observation. Varies naturally between people." muted={blink === null} />
