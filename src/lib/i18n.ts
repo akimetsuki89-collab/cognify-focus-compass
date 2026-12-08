@@ -11,6 +11,8 @@ export const LANGS: { code: Lang; name: string; native: string; dir: "ltr" | "rt
 
 // [Arabic, German, French] keyed by the English text.
 const DICT: Record<string, [string, string, string]> = {
+  More: ["المزيد", "Mehr", "Plus"],
+  "Audio playing": ["الصوت قيد التشغيل", "Audio läuft", "Audio en cours"],
   Dashboard: ["لوحة التحكم", "Übersicht", "Tableau de bord"],
   "Focus Session": ["جلسة تركيز", "Fokus-Sitzung", "Session de concentration"],
   Study: ["الدراسة", "Lernen", "Études"],

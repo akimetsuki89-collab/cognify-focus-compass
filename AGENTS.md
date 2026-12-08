@@ -20,3 +20,4 @@
 - Live voice uses a server-owned relay and the AI Gateway SDK; keep call lifecycle and app-data snapshots server-coordinated, and never expose Gateway credentials in browser code.
 - Study-audio settings use the existing `cognify:` browser store, while a single Web Audio player serves both recommendation handoff and Focus Session playback.
 - Language preference remains browser-local and drives the shared translation dictionary plus document language and direction, including right-to-left Arabic.
+- Global visual tokens define Cognify's palette and component surfaces, while the shared responsive top bar keeps primary routes visible and secondary tools grouped.

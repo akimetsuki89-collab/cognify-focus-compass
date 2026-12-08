@@ -190,6 +190,40 @@
   box-shadow: var(--shadow-elegant);
 }
 
+@keyframes equalizer-bounce {
+  0%, 100% { transform: scaleY(0.28); }
+  50% { transform: scaleY(1); }
+}
+
+.audio-equalizer {
+  display: inline-flex;
+  height: 1rem;
+  align-items: center;
+  gap: 2px;
+}
+
+.audio-equalizer > span {
+  width: 3px;
+  height: 100%;
+  transform: scaleY(0.35);
+  transform-origin: center;
+  border-radius: 999px;
+  background: var(--primary);
+  animation: equalizer-bounce 720ms ease-in-out infinite;
+}
+
+.audio-equalizer > span:nth-child(2) { animation-delay: 110ms; }
+.audio-equalizer > span:nth-child(3) { animation-delay: 220ms; }
+.audio-equalizer > span:nth-child(4) { animation-delay: 330ms; }
+.audio-equalizer > span:nth-child(5) { animation-delay: 170ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .audio-equalizer > span {
+    animation: none;
+    transform: scaleY(0.55);
+  }
+}
+
 @utility prose-article {
   & h2 { font-size: 1.35rem; font-weight: 600; margin-top: 2rem; margin-bottom: 0.6rem; }
   & p { line-height: 1.75; margin-bottom: 1rem; color: var(--foreground); }
